@@ -5,3 +5,4 @@ const l=document.createElement('link');l.rel='stylesheet';l.href='ui.css';docume
 if(!js||!css){js='';css=''}
 load();
 if(N&&navigator.onLine){const SITE='https://ahmed-elsaid-morshedy.github.io/';fetch(SITE+'ui.json?t='+Date.now()).then(r=>r.json()).then(async j=>{if(j.v>Math.max(V,rv)){const a=await (await fetch(SITE+'ui.js?t='+j.v)).text(),b=await (await fetch(SITE+'ui.css?t='+j.v)).text();if(a.length>1000&&b.length>200){N.writeText('ui.js',a);N.writeText('ui.css',b);N.writeText('ui.ver',String(j.v))}}}).catch(()=>{})}})();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
