@@ -16,7 +16,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
 function skyC(){return document.documentElement.classList.contains('dark')?'#2f8f5b':'#1c6b41'}
 function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function cat(t){const m=/سورة\s+(آل|ال)?\s*([\u0621-\u064A]+)/.exec(t||'');return m?('سورة '+(m[1]==='آل'?'آل ':(m[1]||''))+m[2]).replace(/\s+/g,' ').trim():'أخرى'}
-function items(){const a=(D.audio||[]).map(i=>({k:'a',id:i.src,title:i.title,dur:i.duration,cat:i.cat||cat(i.title),src:i.src,added:i.added}));const y=(D.items||[]).map(i=>({k:'y',id:i.url,title:i.title,dur:i.duration,cat:cat(i.title),url:i.url,thumb:i.thumb}));return a.concat(y)}
+function items(){const a=(D.audio||[]).map(i=>({k:'a',id:i.src,title:i.title,dur:i.duration,cat:i.cat||cat(i.title),src:i.src,added:i.added,mu:i.sec==='mualim'}));const y=(D.items||[]).map(i=>({k:'y',id:i.url,title:i.title,dur:i.duration,cat:cat(i.title),url:i.url,thumb:i.thumb}));return a.concat(y)}
 function audioItems(){return items().filter(i=>i.k==='a')}
 function ytItems(){return items().filter(i=>i.k==='y')}
 function localSrc(i){if(!N)return i.src;return bundled.has(i.src)?i.src:(files.includes(i.src)?dir+i.src:null)}
@@ -166,7 +166,7 @@ function buildChrome(){
  scrim=h('div',{id:'scrim',onclick:closeOverlays});
  document.body.append(scrim,drawer);
 }
-const TITLES={home:'الشيخ أحمد السعيد مرشدي',list:'القرآن الكريم بدون إنترنت',yt:'تلاوات يوتيوب',favs:'المفضلة',about:'عن الشيخ',contact:'تواصل'};
+const TITLES={home:'الشيخ أحمد السعيد مرشدي',list:'القرآن الكريم بدون إنترنت',mualim:'المصحف المعلم للشيخ أحمد السعيد مرشدي',yt:'تلاوات يوتيوب',favs:'المفضلة',about:'عن الشيخ',contact:'تواصل'};
 
 /* ===== views ===== */
 const view=h('main',{id:'view'});
@@ -178,6 +178,7 @@ function vHome(){
  const cal=h('div',{class:'callig',style:'top:150px;left:10px;font-size:40px'},'ﷺ');
  view.append(hero,cal,h('div',{class:'menu'},
   menuBtn('list','♪','القرآن الكريم بدون إنترنت','تلاوات الشيخ تعمل دون اتصال'),
+  menuBtn('mualim','☾','المصحف المعلم','الفاتحة والإخلاص'),
   menuBtn('yt','▶','تلاوات على يوتيوب','تحتاج اتصالاً بالإنترنت'),
   menuBtn('favs','♥','المفضلة','تلاواتك المفضلة في مكان واحد'),
   menuBtn('about','☰','عن الشيخ','السيرة العلمية والدعوية'),
@@ -212,7 +213,7 @@ function rowcard(i,n){
   s?h('button',{class:'pbtn','aria-label':on?'إيقاف':'تشغيل',onclick:()=>openPlayer(i)},on?'⏸':'▶'):h('span',{class:'pbtn',style:'opacity:.45'},'⤓'));
 }
 function vList(kind){
- const src=kind==='favs'?items().filter(i=>S.favs.includes(i.id)):kind==='yt'?ytItems():audioItems();
+ const src=kind==='favs'?items().filter(i=>S.favs.includes(i.id)):kind==='yt'?ytItems():kind==='mualim'?audioItems().filter(i=>i.mu):audioItems().filter(i=>!i.mu);
  view.append(h('div',{class:'searchbox'},h('input',{class:'search',type:'search',placeholder:'ابحث عن تلاوة أو سورة...',value:S.q,oninput:e=>{S.q=e.target.value;render(true)}})));
  if(D.updated&&kind==='list')view.append(h('div',{class:'updated'},'آخر تحديث: '+D.updated));
  if(kind==='yt')view.append(h('div',{class:'note'},'تلاوات يوتيوب تحتاج إنترنت ولا تعمل بدون اتصال.'));
